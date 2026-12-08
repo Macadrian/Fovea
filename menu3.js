@@ -3,7 +3,7 @@ module.exports=function(owner,base,electron){
   const path=require('path'),I18N=require('./i18n.js');
   const send=(action)=>{const w=electron.BrowserWindow.getFocusedWindow()||electron.BrowserWindow.getAllWindows()[0];if(w)w.webContents.send('fspy-tools',action);};
   const es={'File':'Archivo','New':'Nuevo','Open':'Abrir proyecto','Open example project':'Abrir ejemplo','Open image':'Abrir imagen','Save':'Guardar','Save as':'Guardar como','Quit':'Salir','Export':'Exportar','Camera parameters as JSON':'Parámetros de cámara (JSON)','Project image':'Imagen del proyecto','Open Recent':'Recientes','Clear Recent':'Borrar recientes'};
-  const addon=path.join(process.resourcesPath||'','Fovea-Blender-1.0.0.zip');
+  const addon=path.join(process.resourcesPath||'','Fovea-Blender-1.0.1.zip');
   function build(lang){
     const tr=(en,sp)=>I18N.t(en,lang,sp);
     function translated(item){
@@ -23,9 +23,10 @@ module.exports=function(owner,base,electron){
       {label:tr('Language','Idioma'),submenu:I18N.LANGUAGES.map(l=>({label:l[1],type:'radio',checked:lang===l[0],click:()=>send('lang:'+l[0])}))}]});
     menu.push({label:tr('Help','Ayuda'),submenu:[item('Keyboard shortcuts','Atajos de teclado','shortcuts','F1'),
       {label:tr('Blender add-on…','Complemento de Blender…'),click:()=>electron.shell.showItemInFolder(addon)},{type:'separator'},
+      item('What’s new','Novedades','whatsnew'),
       item('Check for updates…','Buscar actualizaciones…','updates'),
       {label:tr('About Fovea','Acerca de Fovea'),click:()=>{const w=electron.BrowserWindow.getFocusedWindow();electron.dialog.showMessageBox(w,{type:'info',buttons:['OK'],title:'Fovea',
-        message:'Fovea 1.0.0',detail:tr('Camera matching for 3D artists. Based on fSpy by Per Gantelius (GPL-3.0).\nBlender add-on: Help > Blender add-on.','Ajuste de cámara para artistas 3D. Basado en fSpy de Per Gantelius (GPL-3.0).\nComplemento de Blender: Ayuda > Complemento de Blender.')});}}]});
+        message:'Fovea 1.0.1',detail:tr('Camera matching for 3D artists. Based on fSpy by Per Gantelius (GPL-3.0).\nBlender add-on: Help > Blender add-on.','Ajuste de cámara para artistas 3D. Basado en fSpy de Per Gantelius (GPL-3.0).\nComplemento de Blender: Ayuda > Complemento de Blender.')});}}]});
     const fresh=electron.Menu.buildFromTemplate(menu);
     if(owner.menu)for(const id of ['open-image','save','save-as']){const a=fresh.getMenuItemById(id),b=owner.menu.getMenuItemById(id);if(a&&b)a.enabled=b.enabled;}
     owner.menu=fresh;return fresh;

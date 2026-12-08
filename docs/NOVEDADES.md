@@ -2,6 +2,12 @@
 
 [← Volver al inicio](../README.md)
 
+## 1.0.1
+
+- **Novedades:** tras actualizar a una versión con cambios importantes, Fovea se abre con un panel que los presenta. Se puede volver a abrir desde Ayuda › Novedades.
+- **Actualizaciones más limpias:** actualizar o desinstalar ya no deja una copia de 57 MB del instalador en la carpeta temporal de Windows; las copias de versiones anteriores se borran la próxima vez que se ejecuta el instalador.
+- La barra de estado muestra la versión instalada.
+
 ## 1.0.0 · primera versión de Fovea
 
 Fovea parte de fSpy 1.0.4 y conserva todas sus funciones: uno y dos puntos de fuga, horizonte, punto principal manual o desde un tercer punto, modo rectángulo, guías 3D, presets de cámara, parámetros con copia, exportar JSON e imagen, recientes, arrastrar y soltar y la línea de comandos. Los proyectos `.fspy` son compatibles en los dos sentidos.

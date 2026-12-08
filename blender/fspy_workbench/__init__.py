@@ -18,7 +18,7 @@ bl_info = {
     "name": "Fovea importer",
     "author": "Per Gantelius, Fovea",
     "description": "Imports the camera (with lens in mm), reference image, guide box or grid and scene units from a Fovea project.",
-    "version": (1, 0, 0),
+    "version": (1, 0, 1),
     "blender": (2, 93, 0),
     "location": "File > Import > Fovea project (.fspy) · 3D View > Sidebar > Fovea · Fovea: File > Send to Blender",
     "category": "Import-Export",

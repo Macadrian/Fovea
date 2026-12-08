@@ -22,7 +22,7 @@ Copy-Item (Join-Path $PSScriptRoot 'fspy-ux-mcp.js') (Join-Path $app 'resources\
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $addonDir=Join-Path $PSScriptRoot 'blender/fspy_workbench'
 Get-ChildItem $addonDir -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force
-$addonZip=Join-Path $app 'resources/Fovea-Blender-1.0.0.zip'
+$addonZip=Join-Path $app 'resources/Fovea-Blender-1.0.1.zip'
 # Python's zipfile writes forward-slash entry names (.NET Framework writes backslashes, which
 # break the add-on on macOS and Linux).
 $zipScript='import os,sys,zipfile
@@ -33,7 +33,7 @@ with zipfile.ZipFile(dst,''w'',zipfile.ZIP_DEFLATED) as z:
         if os.path.isfile(p):z.write(p,''fspy_workbench/''+f)'
 python -c $zipScript $addonDir $addonZip
 if($LASTEXITCODE -ne 0){throw 'Blender add-on zip failed'}
-Copy-Item $addonZip (Join-Path $work 'Fovea-Blender-1.0.0.zip')
+Copy-Item $addonZip (Join-Path $work 'Fovea-Blender-1.0.1.zip')
 node (Join-Path $PSScriptRoot 'build.js') (Join-Path $PSScriptRoot 'base') (Join-Path $app 'resources/app.asar')
 if($LASTEXITCODE){throw 'Build failed'}
 node (Join-Path $PSScriptRoot 'verify.js') $app

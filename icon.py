@@ -65,7 +65,7 @@ if len(sys.argv)>1:
     for n in names or [1]:update(14,n,grp)
     if not k.EndUpdateResourceW(C.c_void_p(h),False):raise C.WinError(C.get_last_error())
     # Version block (Task Manager, file properties, Windows "Open with"): the app's own name, crediting fSpy.
-    VERSION=(1,0,0,0);NAME='Fovea'
+    VERSION=(1,0,1,0);NAME='Fovea'
     def blk(key,value=b'',typ=1,children=(),vlen=0):
         body=(key+'\0').encode('utf-16le');body+=b'\0'*((-(6+len(body)))%4)+value
         if children:body+=b'\0'*((-(6+len(body)))%4)+b''.join(c+b'\0'*((-len(c))%4) for c in children)

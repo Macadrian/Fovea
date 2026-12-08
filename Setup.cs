@@ -22,7 +22,7 @@ using System.Runtime.InteropServices;
 //   /stage PATH          only unpack the program (used by build-release.ps1)
 // Installs for the current user only, so it never needs administrator rights.
 class StudioSetup {
-    public const string Product="Fovea",Version="1.0.0",Exe="Fovea.exe",SetupExe="Fovea-Setup.exe";
+    public const string Product="Fovea",Version="1.0.1",Exe="Fovea.exe",SetupExe="Fovea-Setup.exe";
     // FSPY_SETUP_SANDBOX=folder: a test run. Registry entries go under HKCU\Software\FspySetupTest and
     // shortcuts into that folder, so a test install never touches the real one.
     static readonly string Sandbox=Environment.GetEnvironmentVariable("FSPY_SETUP_SANDBOX");

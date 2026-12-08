@@ -377,3 +377,29 @@ body:not(.noKeys) #rail button[data-mode] svg{transform:translate(-4px,-3px)}
 #updState:hover{background:#2a2a2a}
 #updState i{width:7px;height:7px;border-radius:50%;margin-right:6px;flex:none;background:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
 #updState:not([hidden])+#mcpState{margin-left:10px}
+/* What's new (whatsnew.js): side list of the release's news, a hero picture and the text of the chosen one. */
+#wnShade{position:fixed;top:0;left:0;right:0;bottom:0;z-index:300;background:rgba(10,10,10,.72);display:flex;align-items:center;justify-content:center}
+#wnShade .wnWrap{position:relative;width:1000px;max-width:calc(100vw - 90px);height:630px;max-height:calc(100vh - 90px)}
+#wnShade .wnCard{display:flex;width:100%;height:100%;background:#262626;border:1px solid #3a3a3a;box-shadow:0 18px 60px rgba(0,0,0,.55);overflow:hidden}
+#wnShade .wnSide{flex:0 0 28%;max-width:280px;min-width:200px;box-sizing:border-box;display:flex;flex-direction:column;background:#323232;padding:48px 32px 30px}
+#wnShade h2{margin:0;font-size:27px;font-weight:600;color:#fff;letter-spacing:-.2px}
+#wnShade .wnVer{margin-top:6px;font-size:19px;font-weight:300;color:#b9b9b9}
+#wnShade .wnList{display:flex;flex-direction:column;gap:2px;margin-top:40px}
+#wnShade .wnList button{background:none;border:0;border-left:2px solid transparent;color:#bdbdbd;text-align:left;font-size:13px;padding:7px 12px;cursor:pointer;border-radius:0}
+#wnShade .wnList button:hover{color:#fff}
+#wnShade .wnList button.sel{border-left-color:var(--accent);color:#fff;font-weight:600}
+#wnShade .wnFoot{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
+#wnShade .wnNext{background:none;border:1.5px solid #9a9a9a;color:#e6e6e6;border-radius:16px;padding:6px 16px;font-size:13px;cursor:pointer}
+#wnShade .wnNext:hover,#wnShade .wnNext:focus{border-color:var(--accent);color:#fff;outline:none}
+#wnShade .wnNotes{color:#c9c9c9;font-size:13px;text-decoration:none;white-space:nowrap}
+#wnShade .wnNotes:hover{color:#fff;text-decoration:underline}
+#wnShade .wnMain{flex:1;display:flex;flex-direction:column;min-width:0}
+#wnShade .wnHero{flex:0 0 64%;background:#1b1b1b center/cover no-repeat;position:relative}
+#wnShade .wnHero.photo::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(90deg,rgba(18,18,18,.78) 0%,rgba(18,18,18,.35) 55%,rgba(18,18,18,.15) 100%)}
+#wnShade .wnHero svg{position:absolute;left:9%;top:50%;width:24%;max-width:150px;height:auto;transform:translateY(-50%);fill:none;stroke:#fff;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))}
+#wnShade .wnBody{padding:30px 32px;overflow:auto}
+#wnShade h3{margin:0 0 14px;font-size:19px;font-weight:600;color:#fff}
+#wnShade .wnBody p{margin:0;font-size:13px;line-height:1.6;color:#c4c4c4;max-width:640px}
+#wnShade .wnBody b{color:#fff}
+#wnShade .wnClose{position:absolute;top:-34px;right:-34px;width:26px;height:26px;border-radius:50%;border:0;background:#f0f0f0;color:#111;font-size:18px;line-height:24px;padding:0;cursor:pointer}
+#wnShade .wnClose:hover{background:#fff}

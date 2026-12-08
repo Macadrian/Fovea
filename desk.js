@@ -842,6 +842,7 @@ require('electron').ipcRenderer.on('fspy-tools',(event,action)=>{
   else if(action==='snapshot')saveViewImage();
   else if(action==='blender')showBlendPop(true);
   else if(action==='updates')checkForUpdate(true);
+  else if(action==='whatsnew'&&window.foveaWhatsNew)window.foveaWhatsNew.show();
 });
 // Saves the canvas as shown (reference, guides, measurements) as a PNG: for notes or the team.
 function saveViewImage(target){
@@ -1599,7 +1600,9 @@ function renderLink(){
 // for updates runs it at once. Installing downloads Fovea-Setup.exe, checks its SHA-256 (the digest GitHub
 // gives for the asset, or a Fovea-Setup.exe.sha256 asset) and runs it with /silent /waitpid /relaunch: it
 // installs once every Fovea window has closed and opens Fovea again. FOVEA_UPDATE_URL points at another feed (tests).
-const FOVEA_VERSION='1.0.0',UPDATE_FEED='https://api.github.com/repos/Macadrian/Fovea/releases/latest',UPDATE_EVERY=24*3600*1000;
+const FOVEA_VERSION='1.0.1',UPDATE_FEED='https://api.github.com/repos/Macadrian/Fovea/releases/latest',UPDATE_EVERY=24*3600*1000;
+window.foveaVersion=FOVEA_VERSION;  // whatsnew.js
+setText(by('version'),'Fovea '+FOVEA_VERSION);
 let pendingUpdate=null,updateBusy=false;
 function versionParts(v){return String(v||'').replace(/^v/i,'').split(/[.+-]/).slice(0,3).map(n=>parseInt(n,10)||0);}
 function newerVersion(a,b){const x=versionParts(a),y=versionParts(b);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]>y[i];}return false;}
@@ -1750,7 +1753,7 @@ function projectForBlender(){
 }
 function launchBlender(found,file,install){
   const fs=require('fs'),path=require('path');
-  const zip=path.join(process.resourcesPath||'','Fovea-Blender-1.0.0.zip');
+  const zip=path.join(process.resourcesPath||'','Fovea-Blender-1.0.1.zip');
   const script=path.join(remote.app.getPath('userData'),'Blender','send_to_new_blender.py');
   try{fs.mkdirSync(path.dirname(script));}catch(e){}
   fs.writeFileSync(script,[

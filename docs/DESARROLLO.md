@@ -24,6 +24,7 @@ Fovea no recompila fSpy: parte de la aplicación original de fSpy 1.0.4 (`base/r
 | `space.js` | Proyección, geometría de las guías y su conservación al cambiar origen o ejes |
 | `cameras.js` | Base de datos de cámaras (sustituye `cameraPresets` del solver) |
 | `detect.js`, `fit.js` | Detector de perspectiva y ajuste con marcas adicionales |
+| `whatsnew.js` | Panel de Novedades que se abre tras actualizar (contenido en `NEWS`) |
 | `tabs.js`, `menu3.js` | Pestañas y menú nativo (la barra de título lo dibuja en HTML) |
 | `splash.js`, `splash.html` | Pantalla de carga |
 | `i18n.js` | Catálogo de traducciones y almacén de ajustes (`fspy-settings.json`) |
@@ -76,9 +77,10 @@ El script extrae el runtime, renombra el ejecutable a `Fovea.exe` y le pone icon
 ## Publicar una versión
 
 1. **Sube el número** donde aparece: `FOVEA_VERSION` en `desk.js`, `VERSION` en `splash.js`, «Fovea x.y.z» en `menu3.js`, `Version` en `Setup.cs`, `VERSION` en `icon.py`, `version` en `blender_manifest.toml` y en `bl_info` del complemento, y el nombre `Fovea-Blender-x.y.z.zip` (`desk.js`, `menu3.js`, `build-release.ps1`).
-2. **Compila** con `build-release.ps1` y prueba el instalador.
-3. **Crea la versión en GitHub** con la etiqueta `vx.y.z` (por ejemplo `v1.0.1`), escribe las novedades y adjunta `Fovea-Setup.exe`, `Fovea-Setup.exe.sha256` y `Fovea-Blender-x.y.z.zip`. No la marques como pre-release: el actualizador las ignora.
-4. Los usuarios la verán en la barra de estado en el siguiente arranque, o con Ayuda › Buscar actualizaciones.
+2. **Novedades:** si la versión trae cambios que merezcan contarse, añade su entrada en `NEWS` de `whatsnew.js` (apartados con título, texto en los siete idiomas e icono o imagen). Las correcciones menores no llevan entrada: se actualizan sin abrir el panel. El panel se abre una vez, en el primer arranque tras actualizar, y muestra la entrada más reciente que el usuario no haya visto; también está en Ayuda › Novedades.
+3. **Compila** con `build-release.ps1` y prueba el instalador.
+4. **Crea la versión en GitHub** con la etiqueta `vx.y.z` (por ejemplo `v1.0.1`), escribe las novedades y adjunta `Fovea-Setup.exe`, `Fovea-Setup.exe.sha256` y `Fovea-Blender-x.y.z.zip`. No la marques como pre-release: el actualizador las ignora.
+5. Los usuarios la verán en la barra de estado en el siguiente arranque, o con Ayuda › Buscar actualizaciones.
 
 El enlace de descarga del README (`releases/latest/download/Fovea-Setup.exe`) apunta siempre al instalador de la última versión.
 

@@ -346,6 +346,7 @@
     "Help": {"es":"Ayuda","fr":"Aide","de":"Hilfe","pt":"Ajuda","ja":"ヘルプ","zh":"帮助"},
     "Blender add-on…": {"es":"Complemento de Blender…","fr":"Module complémentaire Blender…","de":"Blender-Add-on…","pt":"Complemento do Blender…","ja":"Blender アドオン…","zh":"Blender 插件…"},
     "About Fovea": {"es":"Acerca de Fovea","fr":"À propos de Fovea","de":"Über Fovea","pt":"Sobre o Fovea","ja":"Fovea について","zh":"关于 Fovea"},
+    "What’s new": {"es":"Novedades","fr":"Nouveautés","de":"Neuigkeiten","pt":"Novidades","ja":"新機能","zh":"新功能"},
     "Check for updates…": {"es":"Buscar actualizaciones…","fr":"Rechercher des mises à jour…","de":"Nach Updates suchen…","pt":"Procurar atualizações…","ja":"アップデートを確認…","zh":"检查更新…"},
     "Updates": {"es":"Actualizaciones","fr":"Mises à jour","de":"Updates","pt":"Atualizações","ja":"アップデート","zh":"更新"},
     "Check for updates at start": {"es":"Buscar actualizaciones al iniciar","fr":"Rechercher des mises à jour au démarrage","de":"Beim Start nach Updates suchen","pt":"Procurar atualizações ao iniciar","ja":"起動時にアップデートを確認","zh":"启动时检查更新"},

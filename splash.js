@@ -4,7 +4,7 @@
 // splash for a short minimum and fades it out, so it does not flash. Skipped in UX test runs.
 const electron=require('electron'),fs=require('fs'),path=require('path');
 const {BrowserWindow,ipcMain,app}=electron;
-const MIN_MS=3400,FADE_MS=260,MAX_WAIT_MS=12000,VERSION='1.0.0';
+const MIN_MS=3400,FADE_MS=260,MAX_WAIT_MS=12000,VERSION='1.0.1';
 // FSPY_STARTUP_LOG=file appends start-up milestones (ms since the process started), for timing tests.
 const T0=Date.now()-Math.round(process.uptime()*1000);
 function mark(what){const f=process.env.FSPY_STARTUP_LOG;if(f)try{fs.appendFileSync(f,process.pid+' '+(Date.now()-T0)+' '+what+'\n');}catch(e){}}
