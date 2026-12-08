@@ -371,3 +371,9 @@ body:not(.noKeys) #rail button[data-mode] svg{transform:translate(-4px,-3px)}
 @keyframes tipIn{from{opacity:0}to{opacity:1}}
 #welcome .welcomeBg{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 #topGrip{position:absolute;left:0;right:0;top:0;height:5px;-webkit-app-region:no-drag;z-index:1}body.winMax #topGrip{display:none}
+/* Update available (desk.js checkForUpdate): accent dot, before the MCP and Blender states. */
+#updState{display:inline-flex;align-items:center;margin-left:auto;background:none;border:0;color:#e0e0e0;font-size:11.5px;padding:2px 6px;border-radius:3px;cursor:pointer}
+#updState[hidden]{display:none}
+#updState:hover{background:#2a2a2a}
+#updState i{width:7px;height:7px;border-radius:50%;margin-right:6px;flex:none;background:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+#updState:not([hidden])+#mcpState{margin-left:10px}

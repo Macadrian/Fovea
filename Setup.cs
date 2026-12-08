@@ -15,7 +15,9 @@ using System.Runtime.InteropServices;
 // Fovea setup for Windows. Built by build-release.ps1 with the .NET Framework compiler (C# 5: no string
 // interpolation or ?. here). With no arguments it runs a guided wizard (welcome, licence, folder,
 // options, progress, finish). Other modes:
-//   /silent [/dir=PATH]  install or update without a window (updates started from the app); exit code 0 = done
+//   /silent [/dir=PATH]  install or update without a window; exit code 0 = done, 2 = the Blender add-on failed
+//     /blender, /noblender   install the add-on into the Blenders found, or not (default: the last wizard choice)
+//     /waitpid=PID /relaunch from the app's updater: wait for Fovea to close, then open it again
 //   /uninstall           ask, then remove the installation this setup copy belongs to
 //   /stage PATH          only unpack the program (used by build-release.ps1)
 // Installs for the current user only, so it never needs administrator rights.
@@ -358,14 +360,30 @@ except Exception as e:
                 try{
                     if(silent){
                         var o=SavedOptions();var dir=Arg(args,"/dir");if(dir!=null)o.Target=dir;
-                        if(InstalledLocation()==null){var err=CheckTarget(o.Target);if(err!=null)throw new IOException(err);}
-                        // The add-on only when asked (/blender) or chosen in an earlier wizard; /noblender turns it off.
-                        if(args.Contains("/noblender"))o.BlenderAddon=false;
-                        else if(args.Contains("/blender"))o.BlenderAddon=true;
-                        else if(!o.BlenderSaved)o.BlenderAddon=false;
-                        Install(o,null);
-                        if(o.BlenderAddon){var bl=FindBlenders();if(bl.Count>0&&InstallAddon(o.Target,bl,null).Count>0)return 2;}
-                        return 0;
+                        // From Fovea's updater (/waitpid=PID /relaunch): wait for that window and any other Fovea
+                        // of this installation to close (up to 30 minutes), then install and open Fovea again,
+                        // also when the update fails, so the user is never left without the app.
+                        int waitPid;
+                        if(int.TryParse(Arg(args,"/waitpid")??"",out waitPid)){
+                            try{Process.GetProcessById(waitPid).WaitForExit(30*60*1000);}catch{}
+                            var until=DateTime.Now.AddMinutes(30);
+                            while(Directory.Exists(o.Target)&&IsRunningFrom(o.Target)&&DateTime.Now<until)Thread.Sleep(1000);
+                        }
+                        try{
+                            if(InstalledLocation()==null){var err=CheckTarget(o.Target);if(err!=null)throw new IOException(err);}
+                            // The add-on only when asked (/blender) or chosen in an earlier wizard; /noblender turns it off.
+                            if(args.Contains("/noblender"))o.BlenderAddon=false;
+                            else if(args.Contains("/blender"))o.BlenderAddon=true;
+                            else if(!o.BlenderSaved)o.BlenderAddon=false;
+                            Install(o,null);
+                            if(o.BlenderAddon){var bl=FindBlenders();if(bl.Count>0&&InstallAddon(o.Target,bl,null).Count>0)return 2;}
+                            return 0;
+                        }finally{
+                            if(args.Contains("/relaunch")){
+                                string exe=new[]{Exe,"fSpy.exe"}.Select(n=>Path.Combine(o.Target,n)).FirstOrDefault(File.Exists);
+                                if(exe!=null)try{Process.Start(new ProcessStartInfo(exe){WorkingDirectory=o.Target});}catch{}
+                            }
+                        }
                     }
                     Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
                     Application.Run(new Wizard());

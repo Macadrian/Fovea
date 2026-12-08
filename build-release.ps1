@@ -46,4 +46,7 @@ $bundle=Join-Path $work 'program.zip'
 $out=Join-Path $work 'Fovea-Setup.exe'
 & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /reference:System.Windows.Forms.dll /reference:Microsoft.CSharp.dll /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll "/win32icon:$PSScriptRoot\Fspy.ico" "/resource:$bundle,program.zip" "/resource:$PSScriptRoot\splash-art.jpg,art.jpg" "/resource:$PSScriptRoot\mark.png,mark.png" "/resource:$app\LICENSE-Fspy.txt,LICENSE.txt" /reference:System.Drawing.dll "/out:$out" "$PSScriptRoot\Setup.cs"
 if($LASTEXITCODE){throw 'Installer compilation failed'}
+# Checksum published next to the installer: Fovea's updater refuses a download that does not match it.
+$hash=(Get-FileHash $out -Algorithm SHA256).Hash.ToLower()
+[IO.File]::WriteAllText($out+'.sha256',$hash+'  Fovea-Setup.exe'+"`n")
 Write-Output $out

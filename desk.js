@@ -1,11 +1,10 @@
 'use strict';
 (function () {
   const store=window.studioStore;
-  // User preferences (Settings popover in the options bar), kept in fspy-settings.json (see i18n.js).
   // User preferences (Settings dialog), kept in fspy-settings.json (see i18n.js). Each one has a typed default; setPref() validates.
   const prefDefaults={
     // General
-    uiScale:1,accent:'blue',shortcuts:false,confirmClose:true,
+    uiScale:1,accent:'blue',shortcuts:false,confirmClose:true,checkUpdates:true,
     // Canvas
     canvasBg:'dark',zoomSpeed:'normal',invertZoom:false,vpLines:false,precision:.15,magnifier:true,loupeZoom:4,
     // Calibration: defaults for new images, and validation
@@ -842,6 +841,7 @@ require('electron').ipcRenderer.on('fspy-tools',(event,action)=>{
   else if(action==='shortcuts')showShortcuts(true);
   else if(action==='snapshot')saveViewImage();
   else if(action==='blender')showBlendPop(true);
+  else if(action==='updates')checkForUpdate(true);
 });
 // Saves the canvas as shown (reference, guides, measurements) as a PNG: for notes or the team.
 function saveViewImage(target){
@@ -1378,6 +1378,7 @@ function setPref(key,value){
 }
 const gear=document.createElement('button');gear.id='prefsBtn';
 gear.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></svg>';
+by('updState').onclick=()=>offerUpdate();if(typeof setTimeout==='function')setTimeout(()=>{try{checkForUpdate(false);}catch(e){}},8000);
 by('linkState').onclick=()=>showBlendPop(true);setTimeout(()=>{renderLink();pollLink();if(typeof setInterval==='function'){const t=setInterval(pollLink,4000);if(t&&t.unref)t.unref();}},0);document.addEventListener('visibilitychange',pollLink);
 try{uxTestWindow=require('electron').remote.process.argv.indexOf('--ux-test')>=0;}catch(e){}
 by('railBlender').onclick=e=>{e.stopPropagation();showBlendPop(true);};
@@ -1420,6 +1421,8 @@ function buildPrefs(){
     check('shortcuts',loc('Show shortcut letters on tools','Mostrar letras de atajo en las herramientas'));
     group(loc('Documents','Documentos'));
     check('confirmClose',loc('Confirm before closing unsaved tabs','Confirmar al cerrar pestañas sin guardar'));
+    group(loc('Updates','Actualizaciones'));
+    check('checkUpdates',loc('Check for updates at start','Buscar actualizaciones al iniciar'),loc('Once a day, from Fovea’s page on GitHub. Nothing about you or your projects is sent.','Una vez al día, en la página de Fovea en GitHub. No se envía nada sobre ti ni tus proyectos.'));
   }else if(prefsSection==='canvas'){
     group(loc('View','Vista'));
     choice('canvasBg',loc('Canvas background','Fondo del lienzo'),[['dark',loc('Dark','Oscuro')],['grey',loc('Grey','Gris')],['light',loc('Light','Claro')]],loc('Colour around the reference image.','Color alrededor de la imagen de referencia.'));
@@ -1590,6 +1593,96 @@ function renderLink(){
   by('linkText').textContent=!n?loc('Blender not connected','Blender sin conectar'):n===1?'Blender · '+name:I18N.fill(loc('Blender · {1} open','Blender · {1} abiertos'),[n]);
   el.title=n?loc('Linked to Blender with the Fovea add-on. Click to send the camera (Ctrl+B).','Conectado con Blender y el complemento Fovea. Haz clic para enviar la cámara (Ctrl+B).')
     :loc('No open Blender has the Fovea add-on enabled. Click to send the camera to a new Blender file (Ctrl+B).','Ningún Blender abierto tiene el complemento Fovea activo. Haz clic para enviar la cámara a un archivo nuevo de Blender (Ctrl+B).');
+}
+// Updates: Fovea's releases on GitHub (Macadrian/Fovea). The check reads the latest release and sends
+// nothing about the user or the projects. At start it runs once a day (Settings > General); Help > Check
+// for updates runs it at once. Installing downloads Fovea-Setup.exe, checks its SHA-256 (the digest GitHub
+// gives for the asset, or a Fovea-Setup.exe.sha256 asset) and runs it with /silent /waitpid /relaunch: it
+// installs once every Fovea window has closed and opens Fovea again. FOVEA_UPDATE_URL points at another feed (tests).
+const FOVEA_VERSION='1.0.0',UPDATE_FEED='https://api.github.com/repos/Macadrian/Fovea/releases/latest',UPDATE_EVERY=24*3600*1000;
+let pendingUpdate=null,updateBusy=false;
+function versionParts(v){return String(v||'').replace(/^v/i,'').split(/[.+-]/).slice(0,3).map(n=>parseInt(n,10)||0);}
+function newerVersion(a,b){const x=versionParts(a),y=versionParts(b);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]>y[i];}return false;}
+// GET with redirects (release files are served from another host). opt.file: stream to disk and hash it.
+function httpGet(url,opt,hops){
+  opt=opt||{};hops=hops||0;
+  return new Promise((resolve,reject)=>{
+    const URL=require('url'),lib=/^https:/i.test(url)?require('https'):require('http');
+    const req=lib.get(Object.assign(URL.parse(url),{headers:Object.assign({'User-Agent':'Fovea-Updater'},opt.headers||{})}),res=>{
+      if(res.statusCode>=300&&res.statusCode<400&&res.headers.location&&hops<5){res.resume();resolve(httpGet(URL.resolve(url,res.headers.location),opt,hops+1));return;}
+      if(res.statusCode!==200){res.resume();const e=new Error('HTTP '+res.statusCode);e.status=res.statusCode;reject(e);return;}
+      const total=Number(res.headers['content-length'])||0,chunks=[],fs=require('fs');
+      const out=opt.file?fs.createWriteStream(opt.file):null,hash=out?require('crypto').createHash('sha256'):null;let got=0;
+      if(out)out.on('error',reject);
+      res.on('data',c=>{got+=c.length;if(out){hash.update(c);out.write(c);}else chunks.push(c);if(opt.progress)opt.progress(got,total);});
+      res.on('end',()=>{if(out)out.end(()=>resolve({sha256:hash.digest('hex'),size:got}));else resolve(Buffer.concat(chunks).toString('utf8'));});
+      res.on('aborted',()=>reject(new Error('Connection lost')));res.on('error',reject);
+    });
+    req.setTimeout(opt.timeout||20000,()=>{req.abort();reject(new Error('Timed out'));});
+    req.on('error',reject);
+  });
+}
+function renderUpdate(){
+  const el=by('updState');if(!el)return;
+  el.hidden=!pendingUpdate;if(!pendingUpdate)return;
+  if(!updateBusy)setText(by('updText'),loc('Update','Actualización')+' '+pendingUpdate.version);
+  el.title=loc('A new version of Fovea is available. Click to install it.','Hay una versión nueva de Fovea. Haz clic para instalarla.');
+}
+function updateDialog(type,message,detail,buttons){
+  return remote.dialog.showMessageBox(remote.getCurrentWindow(),{type,title:'Fovea',message,detail:detail||undefined,buttons:buttons||['OK'],defaultId:0,cancelId:(buttons||['OK']).length-1,noLink:true});
+}
+function checkForUpdate(manual){
+  if(updateBusy)return;
+  const saved=window.fspyI18n.store;
+  if(!manual){
+    if(!prefs.checkUpdates||uxTestWindow)return;
+    if(!process.env.FOVEA_UPDATE_URL&&Date.now()-Number(saved.get('fspy.updateCheck')||0)<UPDATE_EVERY)return;
+  }
+  updateBusy=true;
+  const latest=()=>{if(manual)updateDialog('info',loc('You have the latest version.','Tienes la última versión.'),'Fovea '+FOVEA_VERSION);};
+  httpGet(process.env.FOVEA_UPDATE_URL||UPDATE_FEED,{headers:{Accept:'application/vnd.github+json'},timeout:15000}).then(text=>{
+    saved.set('fspy.updateCheck',String(Date.now()));
+    const r=JSON.parse(text),version=String(r.tag_name||'').replace(/^v/i,''),assets=r.assets||[];
+    const exe=assets.find(a=>a.name==='Fovea-Setup.exe'),sum=assets.find(a=>a.name==='Fovea-Setup.exe.sha256');
+    pendingUpdate=!r.draft&&!r.prerelease&&newerVersion(version,FOVEA_VERSION)?{version,notes:String(r.body||'').trim(),
+      page:/^https:\/\/github\.com\//.test(r.html_url||'')?r.html_url:'https://github.com/Macadrian/Fovea/releases',
+      url:exe&&exe.browser_download_url,digest:exe&&/^sha256:[0-9a-f]{64}$/i.test(exe.digest||'')?exe.digest.slice(7).toLowerCase():'',sumUrl:sum&&sum.browser_download_url}:null;
+    updateBusy=false;renderUpdate();
+    if(manual){if(pendingUpdate)offerUpdate();else latest();}
+  },e=>{
+    updateBusy=false;
+    if(e.status===404){saved.set('fspy.updateCheck',String(Date.now()));pendingUpdate=null;renderUpdate();latest();return;}  // nothing released yet
+    if(manual)updateDialog('warning',loc('Could not check for updates.','No se ha podido comprobar si hay actualizaciones.'),e.message);
+  });
+}
+function offerUpdate(){
+  if(!pendingUpdate||updateBusy)return;
+  const notes=pendingUpdate.notes.length>900?pendingUpdate.notes.slice(0,900)+'…':pendingUpdate.notes,canInstall=process.platform==='win32'&&!!pendingUpdate.url;
+  const buttons=(canInstall?[loc('Install and restart','Instalar y reiniciar')]:[]).concat([loc('Release notes','Ver novedades'),loc('Later','Más tarde')]);
+  const pick=updateDialog('info',loc('A new version of Fovea is available: ','Hay una versión nueva de Fovea: ')+pendingUpdate.version,notes,buttons)+(canInstall?0:1);
+  if(pick===0)installUpdate();else if(pick===1)remote.shell.openExternal(pendingUpdate.page);
+}
+function installUpdate(){
+  if(updateBusy||!pendingUpdate||!pendingUpdate.url)return;
+  updateBusy=true;
+  const fs=require('fs'),path=require('path'),dir=path.join(require('os').tmpdir(),'Fovea-Update-'+pendingUpdate.version.replace(/[^0-9a-z.]/gi,''));
+  const file=path.join(dir,'Fovea-Setup.exe');try{fs.mkdirSync(dir);}catch(e){}
+  setText(by('updText'),loc('Downloading','Descargando')+'…');
+  const expected=pendingUpdate.digest?Promise.resolve(pendingUpdate.digest)
+    :pendingUpdate.sumUrl?httpGet(pendingUpdate.sumUrl,{timeout:15000}).then(t=>(String(t).match(/\b[0-9a-f]{64}\b/i)||[''])[0].toLowerCase()):Promise.resolve('');
+  expected.then(sum=>{
+    if(!sum)throw new Error(loc('The release has no checksum, so it cannot be verified.','La versión publicada no tiene suma de comprobación y no se puede verificar.'));
+    return httpGet(pendingUpdate.url,{file,timeout:30000,progress:(got,total)=>setText(by('updText'),loc('Downloading','Descargando')+' '+(total?Math.round(got*100/total)+' %':Math.round(got/1048576)+' MB'))})
+      .then(r=>{if(r.sha256!==sum)throw new Error(loc('The download does not match its checksum. Nothing was installed.','La descarga no coincide con su suma de comprobación. No se ha instalado nada.'));});
+  }).then(()=>{
+    updateDialog('info',loc('The update installs when Fovea closes, and then Fovea opens again.','La actualización se instala al cerrar Fovea, y después Fovea se vuelve a abrir.'),
+      loc('If other Fovea windows are open, it waits until you close them.','Si hay otras ventanas de Fovea abiertas, espera a que las cierres.'));
+    require('child_process').spawn(file,['/silent','/waitpid='+remote.process.pid,'/relaunch'],{detached:true,stdio:'ignore'}).unref();
+    remote.app.quit();
+  }).catch(e=>{
+    updateBusy=false;renderUpdate();try{fs.unlinkSync(file);}catch(x){}
+    updateDialog('warning',loc('The update could not be installed.','No se ha podido instalar la actualización.'),e&&e.message||String(e));
+  });
 }
 // Status bar: is the Fovea MCP server (fspy-ux-mcp.js) running? It leaves a presence file per process.
 var uxTestWindow; // set at start-up, before this line runs

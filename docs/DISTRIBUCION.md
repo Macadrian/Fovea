@@ -48,16 +48,13 @@ Lo que sí depende de Windows y habría que adaptar:
    binarios universales (Apple Silicon e Intel), arm64 en Windows y Linux, parches de seguridad y un sistema de
    actualizaciones estándar. Es el trabajo grande de la lista y conviene decidirlo antes de comprometer macOS.
 
-## Actualizaciones desde la app
-El instalador de Windows ya tiene el modo que necesitan: `Fovea-Setup.exe /silent` actualiza sin ventana en la
-carpeta existente y conserva las opciones. El flujo propuesto:
-1. **Comprobar**: al arrancar (y desde Ayuda > Buscar actualizaciones), Fovea lee un pequeño JSON publicado junto a
-   las versiones, con la versión, la URL de cada sistema y el SHA-256.
-2. **Avisar**: si hay versión nueva, Fovea lo muestra en la barra de estado, sin interrumpir, con las novedades.
-3. **Instalar**: al aceptar, descarga con progreso y comprueba el SHA-256 (y la firma, cuando la haya).
-   - Windows: ejecuta el instalador en modo `/silent` al cerrar y vuelve a abrir Fovea.
-   - Linux (AppImage): sustituye el archivo y reinicia.
-   - macOS: sustituye el `.app`; exige que esté firmado.
+## Actualizaciones desde la app (hecho en Windows)
+Las versiones se publican en GitHub Releases ([Macadrian/Fovea](https://github.com/Macadrian/Fovea/releases)), gratis y con HTTPS.
+1. **Comprobar**: una vez al día al arrancar (Ajustes > General) y desde Ayuda > Buscar actualizaciones, Fovea lee la
+   última versión publicada en la API de GitHub. No envía nada sobre el usuario ni sus proyectos.
+2. **Avisar**: si hay versión nueva, aparece en la barra de estado, sin interrumpir; al hacer clic muestra las novedades.
+3. **Instalar**: descarga `Fovea-Setup.exe`, comprueba su SHA-256 (el que da GitHub o `Fovea-Setup.exe.sha256`) y lo
+   ejecuta con `/silent /waitpid=PID /relaunch`: espera a que se cierren las ventanas de Fovea, instala y vuelve a abrirlo.
+   - Pendiente: firma del instalador (SmartScreen); Linux (sustituir la AppImage) y macOS (sustituir el `.app` firmado).
 
-Para esto hace falta decidir **dónde se publican las versiones**: GitHub Releases o un servidor propio, siempre con
-HTTPS.
+Pasos para publicar: [Desarrollo](DESARROLLO.md#publicar-una-versión).

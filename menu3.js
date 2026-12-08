@@ -23,6 +23,7 @@ module.exports=function(owner,base,electron){
       {label:tr('Language','Idioma'),submenu:I18N.LANGUAGES.map(l=>({label:l[1],type:'radio',checked:lang===l[0],click:()=>send('lang:'+l[0])}))}]});
     menu.push({label:tr('Help','Ayuda'),submenu:[item('Keyboard shortcuts','Atajos de teclado','shortcuts','F1'),
       {label:tr('Blender add-on…','Complemento de Blender…'),click:()=>electron.shell.showItemInFolder(addon)},{type:'separator'},
+      item('Check for updates…','Buscar actualizaciones…','updates'),
       {label:tr('About Fovea','Acerca de Fovea'),click:()=>{const w=electron.BrowserWindow.getFocusedWindow();electron.dialog.showMessageBox(w,{type:'info',buttons:['OK'],title:'Fovea',
         message:'Fovea 1.0.0',detail:tr('Camera matching for 3D artists. Based on fSpy by Per Gantelius (GPL-3.0).\nBlender add-on: Help > Blender add-on.','Ajuste de cámara para artistas 3D. Basado en fSpy de Per Gantelius (GPL-3.0).\nComplemento de Blender: Ayuda > Complemento de Blender.')});}}]});
     const fresh=electron.Menu.buildFromTemplate(menu);
