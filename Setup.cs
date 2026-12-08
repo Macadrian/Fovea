@@ -338,14 +338,33 @@ except Exception as e:
         foreach(var a in args)if(a.StartsWith(name+"=",StringComparison.OrdinalIgnoreCase))return a.Substring(name.Length+1).Trim('"');
         return null;
     }
+    // Temporary copies: the uninstall helper (Fovea-Uninstall-*.exe, Fspy-Uninstall-*.exe before the rename)
+    // and the updater's downloads (Fovea-Update-*). One still in use, this one included, stays.
+    static void SweepTemp(){
+        string temp=Path.GetTempPath(),self=Application.ExecutablePath;
+        try{
+            foreach(var f in Directory.GetFiles(temp,"Fovea-Uninstall-*.exe").Concat(Directory.GetFiles(temp,"Fspy-Uninstall-*.exe")))
+                if(!string.Equals(f,self,StringComparison.OrdinalIgnoreCase))try{File.Delete(f);}catch{}
+            foreach(var d in Directory.GetDirectories(temp,"Fovea-Update-*"))
+                if(!self.StartsWith(d.TrimEnd('\\')+"\\",StringComparison.OrdinalIgnoreCase))try{Directory.Delete(d,true);}catch{}
+        }catch{}
+    }
+    // A running program cannot delete its own file: a hidden command deletes it a moment after this one exits.
+    static void DeleteSelfLater(){
+        string self=Application.ExecutablePath;
+        if(!Path.GetFileName(self).StartsWith("Fovea-Uninstall-",StringComparison.OrdinalIgnoreCase))return;
+        try{Process.Start(new ProcessStartInfo("cmd.exe","/c ping 127.0.0.1 -n 3 >nul & del /f /q \""+self+"\""){CreateNoWindow=true,UseShellExecute=false,WindowStyle=ProcessWindowStyle.Hidden});}catch{}
+    }
     [STAThread] static int Main(string[] args){
         bool silent=args.Contains("/silent");
         try{
             if(args.Length==2&&args[0]=="/stage"){Stage(Path.GetFullPath(args[1]),null);return 0;}
+            SweepTemp();
             if(args.Length>=2&&args[0]=="/remove"){
                 // Started by the installed copy: wait until it has exited, or its own file stays locked.
                 int parent;if(int.TryParse(Arg(args,"/parent")??"",out parent)){try{Process.GetProcessById(parent).WaitForExit(15000);}catch{}}
-                Uninstall(args[1],silent);return 0;
+                try{Uninstall(args[1],silent);}finally{DeleteSelfLater();}
+                return 0;
             }
             if(args.Contains("/uninstall")){
                 // The installed copy cannot delete itself: a temporary copy does the removal.
