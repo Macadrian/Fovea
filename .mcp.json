@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "fspy-ux": {
+      "command": "${LOCALAPPDATA}/Programs/FspyWorkbench03/Fovea.exe",
+      "args": ["${LOCALAPPDATA}/Programs/FspyWorkbench03/resources/fspy-ux-mcp.js"],
+      "env": {
+        "ELECTRON_RUN_AS_NODE": "1",
+        "FSPY_UX_PROJECTS": "${USERPROFILE}/Documents/ChatGPT/SteamReader/ux-projects"
+      }
+    }
+  }
+}

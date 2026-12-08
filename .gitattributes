@@ -1,2 +1,7 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Text files are stored with LF line endings (build.js and the tests read them byte for byte)
+* text=auto eol=lf
+# Binaries: never converted
+*.asar binary
+*.jpg binary
+*.png binary
+*.ico binary

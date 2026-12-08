@@ -1,0 +1,13 @@
+schema_version = "1.0.0"
+
+id = "fspy_workbench"
+version = "1.0.0"
+name = "Fovea importer"
+tagline = "Import Fovea cameras, reference images and guides"
+maintainer = "Fovea"
+type = "add-on"
+tags = ["Import-Export", "Camera"]
+
+blender_version_min = "4.2.0"
+
+license = ["SPDX:GPL-3.0-or-later"]

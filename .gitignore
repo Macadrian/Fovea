@@ -1,0 +1,5 @@
+# Build output
+build-*/
+patch.dat
+__pycache__/
+*.pyc
